@@ -1,18 +1,18 @@
-<!-- markdownlint-disable MD060 -->
+<p align="center"><img src="docs/presentation/images/banner-en.png" alt="Email MFA V2 for HostBill: Email sign-in codes for HostBill where a resend does not cancel the earlier code"></p>
 
-# Email MFA V2 — HostBill Module
+# Email MFA V2 for HostBill
 
-> **Module:** `email_mfa_v2`
-> **Class:** `Email_Mfa_V2` extends `MultiFactorAuthModule`
-> **Version:** 2.2.2026-06-06
-> **Owner:** Pho Tue SoftWare And Technology Solutions JSC
+**English** · [Tiếng Việt](README.vi.md)
 
-Email-delivered MFA with a **multi-code reuse window**. Up to N codes may
-coexist for the same user; each is single-use, but the others stay valid
-until they individually expire. Solves the "code didn't arrive, resend
-invalidated the first one" friction in HostBill's built-in `email_mfa`.
+A second-factor module for HostBill that emails one-time codes. Up to five codes stay valid side by side by default, each good for one use, so a late email still works after the user pressed resend. Codes are stored as hashes, attempts are rate limited and every issue is recorded.
 
----
+**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/email_mfa_v2-en.pptx), [PDF](docs/presentation/email_mfa_v2-en.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-en.png" alt="What you get: Several codes at once; Stored as SHA-256; Rate limit; Separate purposes; Audit fields; API"></p>
+
+## How it works
+
+<p align="center"><img src="docs/presentation/images/flow-en.png" alt="Send → Enter → Verify → Clean up"></p>
 
 ## What it does
 
@@ -116,12 +116,12 @@ Pick the one that matches the calling client's auth pattern.
 
 ### Common endpoints (both surfaces)
 
-- `status`     — enrollment + active-codes summary
-- `send`       — issue and email a new code
-- `verify`     — verify a submitted code
-- `list`       — list active codes (8-char hash_prefix only)
-- `revokeall`  — revoke all active codes
-- `disable`    — disable MFA for a user
+- `status`     - enrollment + active-codes summary
+- `send`       - issue and email a new code
+- `verify`     - verify a submitted code
+- `list`       - list active codes (8-char hash_prefix only)
+- `revokeall`  - revoke all active codes
+- `disable`    - disable MFA for a user
 
 ### `GET ?api=email_mfa_v2/status` (HBController)
 
@@ -156,7 +156,7 @@ Verify a code. Required: `user_type`, `user_id`, `code`. Optional:
 
 ### `GET ?api=email_mfa_v2/listactive`
 
-List active codes for one user. Returns only an 8-char `hash_prefix` —
+List active codes for one user. Returns only an 8-char `hash_prefix` -
 never the full SHA-256 hash, never the plaintext code.
 
 ```json
@@ -229,12 +229,12 @@ curl -X POST 'https://billing.example.com/?api=email_mfa_v2/disable' \
 ## File layout
 
 ```text
-module_dev_hostbill/Other/email_mfa_v2/
+email_mfa_v2/
 ├── class.email_mfa_v2.php          ← Main module (extends MultiFactorAuthModule)
 ├── default.json                    ← Config defaults + purpose enum + rate limits
 ├── install.sql                     ← Table schema (loaded by install(), locations v2 pattern)
 ├── orm/
-│   └── class.orm_email_mfa_v2_code.php    ← Eloquent Model (NOT HBorm — that class doesn't exist)
+│   └── class.orm_email_mfa_v2_code.php    ← Eloquent Model (NOT HBorm - that class doesn't exist)
 ├── cron/
 │   └── class.email_mfa_v2_cron.php
 ├── api/
@@ -256,15 +256,16 @@ module_dev_hostbill/Other/email_mfa_v2/
 
 ## Security notes
 
-- **Plaintext codes are never stored** — only SHA-256 hashes in both DB
-  and cache. A DB leak does not yield usable codes.
+- **Plaintext codes are never stored** - only SHA-256 hashes in both DB
+  and cache. A short numeric code can still be guessed from its hash, so
+  the short TTL and single use are what limit a leaked table.
 - **`hash_equals()`** is used for compare, providing timing-attack safety.
 - **Rate limiting** is inherited from the base class
   (`rateLimitAction()`, 8 attempts per 5 min per user+IP).
 - **CSRF**: every form includes `{securitytoken}`.
-- **LRU eviction** keeps the working set bounded — `max_active_codes` is
+- **LRU eviction** keeps the working set bounded - `max_active_codes` is
   hard-capped at 50.
-- **No SMTP over insecure transport** — uses HostBill `Mailer` with
+- **No SMTP over insecure transport** - uses HostBill `Mailer` with
   whatever TLS/SSL settings the admin configured.
 - **`ip_address` and `user_agent` audit** are stored for each code
   issuance. Use them for support tickets, not for rate limiting.
@@ -287,4 +288,9 @@ module_dev_hostbill/Other/email_mfa_v2/
 ## License
 
 © 2026 Pho Tue SoftWare And Technology Solutions JSC. All rights reserved.
-Dual-license — see `.agents/LICENSING.md` in the project root.
+
+Pho Tue Non-Commercial Use License v1.0, see [LICENSE.md](LICENSE.md). For commercial rights see [COMMERCIAL-LICENSE.md](COMMERCIAL-LICENSE.md).
+
+## Project documents
+
+[License](LICENSE.md) · [Commercial licence](COMMERCIAL-LICENSE.md) · [Notices](NOTICE.md) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
